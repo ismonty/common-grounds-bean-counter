@@ -1,10 +1,10 @@
-import { readRawCsv } from "../../../lib/entries";
+import { entriesToCsv, readEntries } from "../../../lib/entries";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const csv = await readRawCsv();
+    const csv = entriesToCsv(await readEntries());
     return new Response(csv, {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
@@ -13,6 +13,9 @@ export async function GET() {
     });
   } catch (error) {
     console.error("GET /api/export failed:", error);
-    return Response.json({ error: "Could not export entries" }, { status: 500 });
+    return Response.json(
+      { error: error.userMessage || "Could not export entries." },
+      { status: 500 }
+    );
   }
 }
