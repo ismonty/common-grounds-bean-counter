@@ -1,4 +1,4 @@
-import { appendEntry, readEntries, validateEntry } from "../../../lib/entries";
+import { appendEntry, describeErrors, readEntries, validateEntry } from "../../../lib/entries";
 
 export const dynamic = "force-dynamic";
 
@@ -19,12 +19,16 @@ export async function POST(request) {
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "Request body must be JSON" }, { status: 400 });
+    return Response.json(
+      { error: "The entry couldn't be read. Please try again." },
+      { status: 400 }
+    );
   }
 
   const { entry, errors } = validateEntry(body);
-  if (errors.length > 0) {
-    return Response.json({ error: "Invalid entry", details: errors }, { status: 400 });
+  if (Object.keys(errors).length > 0) {
+    // `error` is a ready-to-show sentence; `fields` maps each field to its problem.
+    return Response.json({ error: describeErrors(errors), fields: errors }, { status: 400 });
   }
 
   try {

@@ -112,14 +112,23 @@ export default function HomePage() {
         body: JSON.stringify(form),
       });
       if (!response.ok) {
-        throw new Error("Request failed with status " + response.status);
+        let message = "";
+        try {
+          const data = await response.json();
+          message = typeof data.error === "string" ? data.error : "";
+        } catch {
+          // Body wasn't JSON; fall back to the generic message.
+        }
+        const error = new Error("Request failed with status " + response.status);
+        error.userMessage = message;
+        throw error;
       }
       setForm(emptyForm);
       loadSummary();
       loadEntries();
     } catch (error) {
       console.error("Could not save the entry:", error);
-      setFormError(SUBMIT_ERROR);
+      setFormError(error.userMessage || SUBMIT_ERROR);
     }
   }
 
