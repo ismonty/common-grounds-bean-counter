@@ -38,6 +38,9 @@ export async function POST(request) {
     const saved = await appendEntry(entry);
     return Response.json({ entry: saved }, { status: 201 });
   } catch (error) {
+    if (error.status === 409) {
+      return Response.json({ error: error.userMessage }, { status: 409 });
+    }
     console.error("POST /api/entries failed:", error);
     return Response.json(
       { error: error.userMessage || "Could not save the entry." },
